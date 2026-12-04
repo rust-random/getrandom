@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.4.4] - 2026-11-17
+## [0.4.4] - 2026-12-07
 ### Added
 - Apache NuttX support ([#861])
 - Support for `target_os = "qnx"` via the `use_file` backend ([#884])
@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#876]: https://github.com/rust-random/getrandom/pull/876
 [#879]: https://github.com/rust-random/getrandom/pull/879
 [#882]: https://github.com/rust-random/getrandom/pull/882
+[#884]: https://github.com/rust-random/getrandom/pull/884
 [#885]: https://github.com/rust-random/getrandom/pull/885
 
 ## [0.4.3] - 2026-06-17
