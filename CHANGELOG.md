@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.4.4] - UNRELEASED
 ### Added
 - Apache NuttX support ([#861])
+- Support for `target_os = "qnx"` via the `use_file` backend ([#884])
 
 ### Fixed
 - Deprecation warning for `libc::INT_MAX` [#868]
