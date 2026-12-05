@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bumped `r-efi` dependency to v7 ([#869])
 - Removed `wasm-bindgen-test` dev dependency ([#870])
 - Use `libc::getrandom` on Redox instead of reading `/dev/urandom` ([#871])
-- Use `CCRandomGenerateBytes` on macOS instead of `getentropy` ([#879]))
+- Use `CCRandomGenerateBytes` on macOS instead of `getentropy` ([#879])
 
 ### Removed
 - `getrandom::implementation::{u32, u64}` attribute macros ([#882])
