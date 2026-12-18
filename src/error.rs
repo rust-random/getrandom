@@ -311,3 +311,98 @@ impl fmt::Display for Error {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    extern crate std;
+
+    use super::Error;
+    use std::{format, string::ToString};
+
+    #[test]
+    fn internal_and_custom_errors() {
+        assert_eq!(Error::UNSUPPORTED.raw_os_error(), None);
+        assert_eq!(Error::ERRNO_NOT_POSITIVE.raw_os_error(), None);
+        assert_eq!(Error::UNEXPECTED.raw_os_error(), None);
+
+        assert_eq!(
+            Error::UNSUPPORTED.to_string(),
+            "getrandom: this target is not supported"
+        );
+        assert_eq!(
+            format!("{:?}", Error::UNSUPPORTED),
+            "Error { internal_code: 65536, description: \"getrandom: this target is not supported\" }"
+        );
+        assert_eq!(
+            Error::ERRNO_NOT_POSITIVE.to_string(),
+            "errno: did not return a positive value"
+        );
+        assert_eq!(Error::UNEXPECTED.to_string(), "unexpected situation");
+
+        let custom0 = Error::new_custom(0);
+        let custom42 = Error::new_custom(42);
+        let custom_max = Error::new_custom(u16::MAX);
+        assert_ne!(custom0, custom42);
+        assert_ne!(custom_max, custom0);
+        assert_ne!(custom0, Error::UNSUPPORTED);
+        assert_eq!(custom0.raw_os_error(), None);
+        assert_eq!(custom_max.raw_os_error(), None);
+        assert_eq!(custom0.to_string(), "Unknown Error: 131072");
+        assert_eq!(custom42.to_string(), "Unknown Error: 131114");
+        assert_eq!(custom_max.to_string(), "Unknown Error: 196607");
+        assert_eq!(format!("{custom0:?}"), "Error { unknown_code: 131072 }");
+    }
+
+    #[cfg(not(target_os = "uefi"))]
+    #[test]
+    fn errno_and_neg_error_code_errors() {
+        assert_eq!(Error::from_errno(0), Error::ERRNO_NOT_POSITIVE);
+        assert_eq!(Error::from_errno(-1), Error::ERRNO_NOT_POSITIVE);
+        assert_eq!(Error::from_errno(i32::MIN), Error::ERRNO_NOT_POSITIVE);
+
+        assert_eq!(Error::from_neg_error_code(0), Error::UNEXPECTED);
+        assert_eq!(Error::from_neg_error_code(1), Error::UNEXPECTED);
+
+        let err1 = Error::from_errno(1);
+        let err22 = Error::from_errno(22);
+        let neg5 = Error::from_neg_error_code(-5);
+        // `i32::MIN` cannot be negated without overflow, so `raw_os_error()` yields `None` on non-`solid_asp3` targets.
+        let min_neg = Error::from_neg_error_code(i32::MIN);
+
+        if cfg!(not(target_os = "solid_asp3")) {
+            assert_eq!(err1.raw_os_error(), Some(1));
+            assert_eq!(err22.raw_os_error(), Some(22));
+            assert_eq!(neg5.raw_os_error(), Some(5));
+            assert_eq!(min_neg.raw_os_error(), None);
+        } else {
+            assert_eq!(err1.raw_os_error(), Some(-1));
+            assert_eq!(err22.raw_os_error(), Some(-22));
+            assert_eq!(neg5.raw_os_error(), Some(-5));
+            assert_eq!(min_neg.raw_os_error(), Some(i32::MIN));
+        }
+
+        if cfg!(not(feature = "std")) && cfg!(not(target_os = "solid_asp3")) {
+            assert_eq!(err22.to_string(), "OS Error: 22");
+        }
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn std_io_error_conversion() {
+        let io_unsupported = std::io::Error::from(Error::UNSUPPORTED);
+        assert_eq!(io_unsupported.raw_os_error(), None);
+        assert_eq!(io_unsupported.kind(), std::io::ErrorKind::Other);
+        assert_eq!(
+            io_unsupported
+                .get_ref()
+                .and_then(|e| e.downcast_ref::<Error>()),
+            Some(&Error::UNSUPPORTED)
+        );
+
+        #[cfg(not(target_os = "uefi"))]
+        if cfg!(not(target_os = "solid_asp3")) {
+            let io_os = std::io::Error::from(Error::from_errno(22));
+            assert_eq!(io_os.raw_os_error(), Some(22));
+        }
+    }
+}
