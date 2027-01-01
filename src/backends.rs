@@ -38,6 +38,16 @@ cfg_if! {
     } else if #[cfg(all(target_os = "linux", target_env = ""))] {
         mod linux_raw;
         pub use linux_raw::*;
+    } else if #[cfg(any(
+        // Fall back to the getentropy backend on legacy non-AArch64 targets
+        all(target_arch = "aarch64", target_os = "macos"),
+        target_os = "ios",
+        target_os = "visionos",
+        target_os = "watchos",
+        target_os = "tvos",
+    ))] {
+        mod apple;
+        pub use apple::*;
     } else if #[cfg(target_os = "espidf")] {
         mod esp_idf;
         pub use esp_idf::*;
@@ -50,6 +60,7 @@ cfg_if! {
         mod use_file;
         pub use use_file::*;
     } else if #[cfg(any(
+        target_os = "macos",
         target_os = "openbsd",
         target_os = "vita",
         target_os = "emscripten",
@@ -129,15 +140,6 @@ cfg_if! {
     } else if #[cfg(target_os = "fuchsia")] {
         mod fuchsia;
         pub use fuchsia::*;
-    } else if #[cfg(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "visionos",
-        target_os = "watchos",
-        target_os = "tvos",
-    ))] {
-        mod apple;
-        pub use apple::*;
     } else if #[cfg(all(target_arch = "wasm32", target_os = "wasi"))] {
         cfg_if! {
             if #[cfg(target_env = "p1")] {
